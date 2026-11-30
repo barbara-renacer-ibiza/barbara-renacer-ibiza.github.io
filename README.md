@@ -1,3 +1,3 @@
-# Renacer Ibiza · Rituales de cuidados
+# Renacer Ibiza · Rituales de Cuidado
 
 Barbara Claps — Ibiza

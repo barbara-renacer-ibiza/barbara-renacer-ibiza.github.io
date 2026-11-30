@@ -1406,6 +1406,9 @@ body { background: var(--paper); color: var(--ink); }
 /* Printable price list: hidden in the admin UI and shown only by the browser print dialog. */
 .price-list-print { display: none; }
 .admin-products__actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; }
+.admin-price-list-actions { display: inline-flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.admin-price-list-language { display: flex; flex-direction: column; gap: 4px; color: #718071; font: 700 9px var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.admin-price-list-language select { min-height: 36px; padding: 0 28px 0 10px; border: 1px solid #d8e1d6; border-radius: 999px; color: #385743; background: #fffefa; font: 600 11px var(--sans); cursor: pointer; }
 .admin-print-price-list { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid #56735d; border-radius: 999px; color: #385743; background: #fffefa; font: 700 10px var(--sans); letter-spacing: .04em; cursor: pointer; }
 .admin-print-price-list:hover { color: #fffefa; background: #385743; }
 .admin-print-price-list:disabled { cursor: not-allowed; opacity: .45; }
@@ -1423,4 +1426,8 @@ body { background: var(--paper); color: var(--ink); }
   .price-list-print td { padding: 11px 8px; border-bottom: 1px solid #dce3d8; }
   .price-list-print td:last-child, .price-list-print th:last-child { text-align: right; white-space: nowrap; }
   .price-list-print__footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #dce3d8; color: #718071; font: 11px Arial, sans-serif; text-align: center; }
+}
+@media (max-width: 620px) {
+  .admin-price-list-actions { align-items: stretch; flex-direction: column; width: 100%; }
+  .admin-price-list-language select, .admin-print-price-list { width: 100%; justify-content: center; }
 }

@@ -119,6 +119,7 @@ type ProductTranslations = {
   en: { name: string; description: string };
   es: { name: string; description: string };
 };
+type PriceListLanguage = "en" | "es";
 type ArticleForm = { title: string; body: string; imageUrl: string };
 type CategoryForm = {
   nameIt: string;
@@ -595,6 +596,8 @@ export default function Admin() {
   const [newPin, setNewPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [reviewBusyId, setReviewBusyId] = useState<number | null>(null);
+  const [priceListLanguage, setPriceListLanguage] =
+    useState<PriceListLanguage>("en");
 
   const activeCategories = useMemo(
     () => categories.filter(item => item.isActive),
@@ -602,6 +605,16 @@ export default function Admin() {
   );
   const categoryName = (slug: string, fallback = "Altro") => {
     return categories.find(item => item.slug === slug)?.nameIt || fallback;
+  };
+  const categoryLabel = (slug: string, language: PriceListLanguage, fallback = "—") => {
+    const category = categories.find(item => item.slug === slug);
+    return language === "en"
+      ? category?.nameEn || category?.nameIt || fallback
+      : category?.nameEs || category?.nameIt || fallback;
+  };
+  const printPriceList = (language: PriceListLanguage) => {
+    setPriceListLanguage(language);
+    window.setTimeout(() => window.print(), 0);
   };
 
   const load = async () => {
@@ -2165,14 +2178,29 @@ export default function Admin() {
                     </h2>
                   </div>
                   <div className="admin-products__actions">
-                    <button
-                      className="admin-secondary admin-print-price-list"
-                      type="button"
-                      onClick={() => window.print()}
-                      disabled={publishedProductItems.length === 0}
-                    >
-                      <Printer size={14} /> Stampa listino
-                    </button>
+                    <div className="admin-price-list-actions">
+                      <label className="admin-price-list-language">
+                        <span>Lingua listino</span>
+                        <select
+                          value={priceListLanguage}
+                          onChange={event =>
+                            setPriceListLanguage(event.target.value as PriceListLanguage)
+                          }
+                          disabled={publishedProductItems.length === 0}
+                        >
+                          <option value="en">English</option>
+                          <option value="es">Español</option>
+                        </select>
+                      </label>
+                      <button
+                        className="admin-secondary admin-print-price-list"
+                        type="button"
+                        onClick={() => printPriceList(priceListLanguage)}
+                        disabled={publishedProductItems.length === 0}
+                      >
+                        <Printer size={14} /> Stampa / scarica PDF
+                      </button>
+                    </div>
                     <a
                       href="/catalogue"
                       target="_blank"
@@ -2298,22 +2326,32 @@ export default function Admin() {
               <section className="price-list-print" aria-label="Listino prezzi stampabile">
                 <header className="price-list-print__header">
                   <p className="price-list-print__brand">Renacer Ibiza</p>
-                  <h1>Rituales de Cuidado</h1>
-                  <p>Lista de precios · {new Date().toLocaleDateString("it-IT")}</p>
+                  <h1>{priceListLanguage === "en" ? "Rituals of Care" : "Rituales de Cuidado"}</h1>
+                  <p>
+                    {priceListLanguage === "en" ? "Price list" : "Lista de precios"} · {new Date().toLocaleDateString(priceListLanguage === "en" ? "en-GB" : "es-ES")}
+                  </p>
                 </header>
                 <table>
-                  <thead><tr><th>Prodotto</th><th>Categoria</th><th>Prezzo</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>{priceListLanguage === "en" ? "Product" : "Producto"}</th>
+                      <th>{priceListLanguage === "en" ? "Category" : "Categoría"}</th>
+                      <th>{priceListLanguage === "en" ? "Price" : "Precio"}</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {publishedProductItems.map(item => (
                       <tr key={`print-${item.id}`}>
-                        <td>{item.nameIt}</td>
-                        <td>{categoryName(item.categorySlug) || item.category || "—"}</td>
-                        <td>{item.priceCents > 0 ? `${(item.priceCents / 100).toFixed(2)} ${item.currency || "EUR"}` : "Su richiesta"}</td>
+                        <td>{priceListLanguage === "en" ? item.nameEn || item.nameIt : item.nameEs || item.nameIt}</td>
+                        <td>{categoryLabel(item.categorySlug, priceListLanguage, item.category || "—")}</td>
+                        <td>{item.priceCents > 0 ? `${(item.priceCents / 100).toFixed(2)} ${item.currency || "EUR"}` : priceListLanguage === "en" ? "On request" : "Bajo consulta"}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="price-list-print__footer">Renacer Ibiza · Rituales de Cuidado · Ibiza</p>
+                <p className="price-list-print__footer">
+                  Renacer Ibiza · {priceListLanguage === "en" ? "Rituals of Care" : "Rituales de Cuidado"} · Ibiza
+                </p>
               </section>
             </>
           )}

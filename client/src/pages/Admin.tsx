@@ -978,8 +978,15 @@ export default function Admin() {
 
   const beginProductEdit = (item: Product) => {
     setEditingProduct(item.id);
-    setProductTranslations(null);
-    setTranslationSource("");
+    setProductTranslations(
+      item.nameEn && item.descriptionEn && item.nameEs && item.descriptionEs
+        ? {
+            en: { name: item.nameEn, description: item.descriptionEn },
+            es: { name: item.nameEs, description: item.descriptionEs },
+          }
+        : null
+    );
+    setTranslationSource(`${item.nameIt}\u0000${item.descriptionIt}`);
     const matchingCategory = categories.find(
       category =>
         category.slug === item.categorySlug || category.nameIt === item.category
@@ -1876,6 +1883,38 @@ export default function Admin() {
                     ES <small>automatico</small>
                   </button>
                 </div>
+                {productTranslations ? (
+                  <div className="admin-translation-review">
+                    <div className="admin-translation-review__heading">
+                      <strong>Controlla le traduzioni</strong>
+                      <span>Puoi correggere i nomi prima di salvare.</span>
+                    </div>
+                    <label>
+                      Nome in inglese
+                      <input
+                        value={productTranslations.en.name}
+                        onChange={event =>
+                          setProductTranslations({
+                            ...productTranslations,
+                            en: { ...productTranslations.en, name: event.target.value },
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Nombre en español
+                      <input
+                        value={productTranslations.es.name}
+                        onChange={event =>
+                          setProductTranslations({
+                            ...productTranslations,
+                            es: { ...productTranslations.es, name: event.target.value },
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+                ) : null}
                 <div className="admin-form-grid">
                   <label>
                     Nome del prodotto

@@ -221,9 +221,12 @@ async function translateText(name: string, description: string, safety = "") {
     }
     return translatedChunks.join("\n\n");
   };
-  const enName = await translate(name, "en");
+  // Keep distinctive one-word product names (for example, "Linfa") as entered.
+  // Translating them literally can turn a brand or botanical name into a generic noun.
+  const preserveProductName = /^[\p{L}\p{N}][\p{L}\p{N}'’.-]*$/u.test(name.trim());
+  const enName = preserveProductName ? name.trim() : await translate(name, "en");
   const enDescription = await translate(description, "en");
-  const esName = await translate(name, "es");
+  const esName = preserveProductName ? name.trim() : await translate(name, "es");
   const esDescription = await translate(description, "es");
   const enSafety = await translate(safety, "en");
   const esSafety = await translate(safety, "es");

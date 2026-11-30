@@ -834,6 +834,12 @@ body { background: var(--paper); color: var(--ink); }
 .admin-content .admin-card__bottom { padding: 17px 28px; }
 .admin-content .admin-form-grid input, .admin-content .admin-form-grid textarea, .admin-content .admin-extra-grid input, .admin-content .admin-extra-grid select, .admin-category-form input, .admin-security-form input { border: 1px solid #d9e0d6; border-radius: 9px; outline: none; padding: 12px 13px; color: var(--ink); background: #f8faf5; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .admin-content .admin-form-grid textarea { min-height: 132px; line-height: 1.65; }
+.admin-translation-review { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 28px 24px; padding: 15px 16px; border: 1px solid #dce5d8; border-radius: 12px; background: #f5f8f1; }
+.admin-translation-review__heading { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 3px; color: #385743; font-size: 12px; }
+.admin-translation-review__heading span { color: #7b897b; font-size: 11px; font-weight: 400; }
+.admin-translation-review label { display: flex; flex-direction: column; gap: 7px; color: #69786a; font-size: 9px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.admin-translation-review input { border: 1px solid #d9e0d6; border-radius: 9px; outline: none; padding: 11px 12px; color: var(--ink); background: #fffefa; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.admin-translation-review input:focus { border-color: #64836b; box-shadow: 0 0 0 3px rgba(33,70,56,.09); }
 .admin-field-help { display: block; margin-top: 8px; color: #718073; font-size: 11px; line-height: 1.6; letter-spacing: 0; text-transform: none; }
 .admin-field-help code { padding: 2px 4px; border-radius: 4px; background: #edf2eb; color: var(--forest); font-family: ui-monospace, monospace; font-size: 10px; }
 .admin-product-order { display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 5px !important; color: #718073; }
@@ -959,6 +965,8 @@ body { background: var(--paper); color: var(--ink); }
   .admin-page-heading h1 { font-size: 44px; }
   .admin-content .admin-card__top { padding: 22px 19px 18px; }
   .admin-content .admin-form-grid { grid-template-columns: 1fr; padding: 20px 19px; }
+  .admin-translation-review { grid-template-columns: 1fr; margin-inline: 19px; }
+  .admin-translation-review__heading { grid-column: auto; }
   .admin-content .admin-extra-grid { grid-template-columns: 1fr; padding-inline: 19px; }
   .admin-content .admin-extra-grid.admin-image-grid { grid-template-columns: 1fr; }
   .admin-content .admin-card__bottom { align-items: stretch; flex-direction: column; padding: 16px 19px 19px; }

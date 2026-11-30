@@ -30,6 +30,7 @@ import {
   LogOut,
   Package,
   Pencil,
+  Printer,
   Plus,
   Save,
   Settings2,
@@ -1595,9 +1596,8 @@ export default function Admin() {
     );
   }
 
-  const publishedProducts = products.filter(
-    item => item.isPublished === 1
-  ).length;
+  const publishedProductItems = products.filter(item => item.isPublished === 1);
+  const publishedProducts = publishedProductItems.length;
   const publishedArticles = articles.filter(
     item => item.isPublished === 1
   ).length;
@@ -2125,14 +2125,24 @@ export default function Admin() {
                       </small>
                     </h2>
                   </div>
-                  <a
-                    href="/catalogue"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-link"
-                  >
-                    Apri la galleria <ExternalLink size={14} />
-                  </a>
+                  <div className="admin-products__actions">
+                    <button
+                      className="admin-secondary admin-print-price-list"
+                      type="button"
+                      onClick={() => window.print()}
+                      disabled={publishedProductItems.length === 0}
+                    >
+                      <Printer size={14} /> Stampa listino
+                    </button>
+                    <a
+                      href="/catalogue"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-link"
+                    >
+                      Apri la galleria <ExternalLink size={14} />
+                    </a>
+                  </div>
                 </div>
                 {products.length === 0 ? (
                   <div className="admin-empty">
@@ -2245,6 +2255,26 @@ export default function Admin() {
                     ))}
                   </div>
                 )}
+              </section>
+              <section className="price-list-print" aria-label="Listino prezzi stampabile">
+                <header className="price-list-print__header">
+                  <p className="price-list-print__brand">Renacer Ibiza</p>
+                  <h1>Rituales de Cuidado</h1>
+                  <p>Lista de precios · {new Date().toLocaleDateString("it-IT")}</p>
+                </header>
+                <table>
+                  <thead><tr><th>Prodotto</th><th>Categoria</th><th>Prezzo</th></tr></thead>
+                  <tbody>
+                    {publishedProductItems.map(item => (
+                      <tr key={`print-${item.id}`}>
+                        <td>{item.nameIt}</td>
+                        <td>{categoryName(item.categorySlug) || item.category || "—"}</td>
+                        <td>{item.priceCents > 0 ? `${(item.priceCents / 100).toFixed(2)} ${item.currency || "EUR"}` : "Su richiesta"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="price-list-print__footer">Renacer Ibiza · Rituales de Cuidado · Ibiza</p>
               </section>
             </>
           )}

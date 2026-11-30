@@ -1394,3 +1394,25 @@ body { background: var(--paper); color: var(--ink); }
   .article-editor__toolbar select { max-width: 104px; }
   .article-editor__surface { min-height: 220px; padding: 15px; }
 }
+
+/* Printable price list: hidden in the admin UI and shown only by the browser print dialog. */
+.price-list-print { display: none; }
+.admin-products__actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; }
+.admin-print-price-list { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid #56735d; border-radius: 999px; color: #385743; background: #fffefa; font: 700 10px var(--sans); letter-spacing: .04em; cursor: pointer; }
+.admin-print-price-list:hover { color: #fffefa; background: #385743; }
+.admin-print-price-list:disabled { cursor: not-allowed; opacity: .45; }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body * { visibility: hidden !important; }
+  .price-list-print, .price-list-print * { visibility: visible !important; }
+  .price-list-print { display: block; position: absolute; inset: 0; width: 100%; color: #25382b; font-family: Georgia, serif; }
+  .price-list-print__header { border-bottom: 2px solid #496854; margin-bottom: 22px; padding-bottom: 12px; }
+  .price-list-print__brand { margin: 0 0 2px; color: #496854; font: 700 18px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .price-list-print h1 { margin: 0; color: #25382b; font-size: 30px; font-weight: 500; }
+  .price-list-print__header > p:last-child { margin: 8px 0 0; color: #718071; font: 12px Arial, sans-serif; }
+  .price-list-print table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .price-list-print th { padding: 9px 8px; border-bottom: 2px solid #496854; color: #496854; font: 700 10px Arial, sans-serif; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+  .price-list-print td { padding: 11px 8px; border-bottom: 1px solid #dce3d8; }
+  .price-list-print td:last-child, .price-list-print th:last-child { text-align: right; white-space: nowrap; }
+  .price-list-print__footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #dce3d8; color: #718071; font: 11px Arial, sans-serif; text-align: center; }
+}

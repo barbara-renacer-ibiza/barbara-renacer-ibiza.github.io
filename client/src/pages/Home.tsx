@@ -261,6 +261,9 @@ export default function Home() {
               <a className="text-link" href={whatsappLink} target="_blank" rel="noreferrer">
                 <MessageCircle size={18} /> {t("talk")}
               </a>
+              <a className="text-link" href={`mailto:${contactEmail}`}>
+                <Mail size={18} /> {contactEmail}
+              </a>
             </div>
             <div className="hero__signature">
               <span>Ibiza</span><span className="signature-dot" /><span>{language === "en" ? "personal production" : language === "es" ? "producción personal" : "produzione personale"}</span><span className="signature-dot" /><span>{language === "en" ? "catalogue online" : language === "es" ? "catálogo disponible" : "catalogo online"}</span>

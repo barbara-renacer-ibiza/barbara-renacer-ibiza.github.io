@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Check, Copy, Facebook, Instagram, MessageCircle, Share2 } from "lucide-react";
 
-type ShareBarProps = { title: string; path: string; language?: "it" | "en" | "es" };
+type ShareBarProps = { title: string; path: string; language?: "it" | "en" | "es"; shareVersion?: string | null };
 
-export default function ShareBar({ title, path, language = "it" }: ShareBarProps) {
+export default function ShareBar({ title, path, language = "it", shareVersion }: ShareBarProps) {
   const [copied, setCopied] = useState(false);
   const url = new URL(path, window.location.origin).toString();
+  const facebookUrl = new URL(url);
+  if (shareVersion) facebookUrl.searchParams.set("fbv", shareVersion);
   const labels = {
     it: { share: "Condividi", copy: "Copia il link", copied: "Link copiato", facebook: "Condividi su Facebook", whatsapp: "Condividi su WhatsApp", instagram: "Condividi su Instagram", instagramCopied: "Link copiato: incollalo su Instagram" },
     en: { share: "Share", copy: "Copy link", copied: "Link copied", facebook: "Share on Facebook", whatsapp: "Share on WhatsApp", instagram: "Share on Instagram", instagramCopied: "Link copied: paste it into Instagram" },
@@ -47,7 +49,7 @@ export default function ShareBar({ title, path, language = "it" }: ShareBarProps
     <span><Share2 size={14} /> {labels.share}</span>
     <button type="button" onClick={() => void copyLink()} aria-label={copied ? labels.copied : labels.copy}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? labels.copied : labels.copy}</button>
     <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" aria-label={labels.whatsapp}><MessageCircle size={14} /> WhatsApp</a>
-    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label={labels.facebook}><Facebook size={14} /> Facebook</a>
-    <button type="button" onClick={() => void shareOnInstagram()} aria-label={labels.instagram}><Instagram size={14} /> Instagram</button>
+    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(facebookUrl.toString())}`} target="_blank" rel="noopener noreferrer" aria-label={labels.facebook}><Facebook size={14} /> {labels.facebook}</a>
+    <button type="button" onClick={() => void shareOnInstagram()} aria-label={labels.instagram}><Instagram size={14} /> {labels.instagram}</button>
   </div>;
 }

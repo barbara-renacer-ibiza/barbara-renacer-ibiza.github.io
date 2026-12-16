@@ -39,16 +39,20 @@ const [products, articles, plants, artisans] = await Promise.all([
 ]);
 const shell = await fs.readFile(path.join(publicDir, 'index.html'), 'utf8');
 
-function pageHtml({ route, title, description, type = 'website', image = `${origin}/images/renacer-collection.webp`, body }) {
+function pageHtml({ route, title, description, type = 'website', image = `${origin}/images/renacer-collection.webp`, body, shareVersion }) {
   const canonical = `${origin}${route}`;
+  const shareUrl = shareVersion ? `${canonical}?fbv=${encodeURIComponent(shareVersion)}` : canonical;
+  const socialImage = image ? new URL(image, origin) : new URL(`${origin}/images/renacer-collection.webp`);
+  socialImage.hash = '';
+  if (shareVersion) socialImage.searchParams.set('fbv', shareVersion);
   const tags = [
     `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(description)}">`,
     `<link rel="canonical" href="${esc(canonical)}">`,
     `<meta property="og:type" content="${esc(type)}">`, `<meta property="og:title" content="${esc(title)}">`,
-    `<meta property="og:description" content="${esc(description)}">`, `<meta property="og:url" content="${esc(canonical)}">`,
-    `<meta property="og:site_name" content="Renacer Ibiza · Rituales de Cuidado">`, `<meta property="og:image" content="${esc(image || `${origin}/images/renacer-collection.webp`)}">`,
+    `<meta property="og:description" content="${esc(description)}">`, `<meta property="og:url" content="${esc(shareUrl)}">`,
+    `<meta property="og:site_name" content="Renacer Ibiza">`, `<meta property="og:image" content="${esc(socialImage.toString())}">`,
     `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${esc(title)}">`,
-    `<meta name="twitter:description" content="${esc(description)}">`, `<meta name="twitter:image" content="${esc(image || `${origin}/images/renacer-collection.webp`)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`, `<meta name="twitter:image" content="${esc(socialImage.toString())}">`,
   ].join('\n    ');
   let html = shell.replace(/<title>[^<]*<\/title>/i, '').replace(/<meta\s+name="description"[^>]*>/i, '');
   html = html.replace('</head>', `    ${tags}\n  </head>`);
@@ -83,7 +87,8 @@ for (const section of ['products', 'categories', 'plants', 'articles', 'artisans
 
 for (const item of products) {
   const slug = productSlug(item), title = productName(item), description = productDesc(item), image = first(item, 'imageUrl', 'image_url');
-  await writeRoute(`/catalogue/${slug}`, { title: `${title} · Renacer Ibiza · Rituales de Cuidado`, description, type: 'product', image, body: `<article>${image ? `<img src="${esc(image)}" alt="${esc(title)}">` : ''}<p>${esc(description)}</p>${text(first(item, 'INCI')) ? `<p><strong>Ingredients:</strong> ${esc(text(first(item, 'INCI')))}</p>` : ''}</article>` });
+  const shareVersion = text(first(item, 'updatedAt', 'updated_at', 'imageUrl', 'image_url', 'id'));
+  await writeRoute(`/catalogue/${slug}`, { title: `${title} · Renacer Ibiza`, description, type: 'product', image, shareVersion, body: `<article>${image ? `<img src="${esc(image)}" alt="${esc(title)}">` : ''}<p>${esc(description)}</p>${text(first(item, 'INCI')) ? `<p><strong>Ingredients:</strong> ${esc(text(first(item, 'INCI')))}</p>` : ''}</article>` });
 }
 for (const item of articles) {
   const slug = itemSlug(item, String(item.id)), title = articleTitle(item), description = articleBody(item).slice(0, 300) || 'Natural nutrition notes from Renacer Ibiza · Rituales de Cuidado.';

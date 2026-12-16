@@ -87,7 +87,7 @@ for (const section of ['products', 'categories', 'plants', 'articles', 'artisans
 
 for (const item of products) {
   const slug = productSlug(item), title = productName(item), description = productDesc(item), image = first(item, 'imageUrl', 'image_url');
-  const shareVersion = text(first(item, 'updatedAt', 'updated_at', 'imageUrl', 'image_url', 'id'));
+  const shareVersion = [first(item, 'imageUrl', 'image_url'), first(item, 'updatedAt', 'updated_at'), first(item, 'id')].filter(Boolean).join('|');
   await writeRoute(`/catalogue/${slug}`, { title: `${title} · Renacer Ibiza`, description, type: 'product', image, shareVersion, body: `<article>${image ? `<img src="${esc(image)}" alt="${esc(title)}">` : ''}<p>${esc(description)}</p>${text(first(item, 'INCI')) ? `<p><strong>Ingredients:</strong> ${esc(text(first(item, 'INCI')))}</p>` : ''}</article>` });
 }
 for (const item of articles) {

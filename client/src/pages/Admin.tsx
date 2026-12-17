@@ -114,6 +114,7 @@ type ProductForm = {
   INCI: string;
   plantSlugs: string[];
   sortOrder: string;
+  isPublished: boolean;
 };
 type ProductTranslations = {
   en: { name: string; description: string };
@@ -169,6 +170,7 @@ const blankProduct: ProductForm = {
   INCI: "",
   plantSlugs: [],
   sortOrder: "0",
+  isPublished: true,
 };
 const blankArticle: ArticleForm = { title: "", body: "", imageUrl: "" };
 const blankCategory: CategoryForm = {
@@ -958,10 +960,7 @@ export default function Admin() {
         INCI: product.INCI.trim() || null,
         plantSlugs: product.plantSlugs,
         sortOrder: editingProduct || Number(product.sortOrder) > 0 ? Math.max(0, Math.floor(Number(product.sortOrder) || 0)) : products.length ? Math.max(...products.map(item => item.sortOrder ?? 0)) + 1 : 0,
-        isPublished: editingProduct
-          ? (products.find(item => item.id === editingProduct)?.isPublished ??
-            0)
-          : 1,
+        isPublished: product.isPublished ? 1 : 0,
       };
       setOperationStatus("Aggiornamento del catalogo in corso…");
       await adminRequest(editingProduct ? "update" : "create", {
@@ -973,7 +972,11 @@ export default function Admin() {
       setEditingProduct(null);
       setProductTranslations(null);
       setTranslationSource("");
-      setNotice("Prodotto salvato e pubblicato nella categoria selezionata.");
+      setNotice(
+        product.isPublished
+          ? "Prodotto salvato e pubblicato nella categoria selezionata."
+          : "Prodotto salvato come bozza: usa Pubblica nell’elenco per renderlo visibile sul sito."
+      );
     } catch (saveError) {
       if (saveError instanceof AdminRequestError && saveError.status === 401)
         logout(true);
@@ -1014,6 +1017,7 @@ export default function Admin() {
       whatsappMessage: item.whatsappMessage || "",
       INCI: item.INCI || "",
       plantSlugs: item.plantSlugs || [],
+      isPublished: item.isPublished === 1,
     });
     setError("");
     setNotice("");
@@ -2008,6 +2012,21 @@ export default function Admin() {
                       ))}
                     </select>
                   </label>
+                  <label>
+                    Stato pubblicazione
+                    <select
+                      value={product.isPublished ? "published" : "draft"}
+                      onChange={event =>
+                        setProduct({
+                          ...product,
+                          isPublished: event.target.value === "published",
+                        })
+                      }
+                    >
+                      <option value="published">Pubblicato sul sito</option>
+                      <option value="draft">Bozza · non visibile sul sito</option>
+                    </select>
+                  </label>
                 </div>
                 <div className="admin-form-grid admin-inci-grid">
                   <label>
@@ -2144,7 +2163,9 @@ export default function Admin() {
                         <Save size={14} />
                       )}
                       {editingProduct
-                        ? "Aggiorna prodotto"
+                        ? product.isPublished
+                          ? "Aggiorna e pubblica"
+                          : "Salva come bozza"
                         : "Salva e pubblica"}
                     </button>
                     {editingProduct ? (
